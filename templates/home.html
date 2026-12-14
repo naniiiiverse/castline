@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Castline — Modelling Agencies & Casting Calls in Hyderabad{% endblock %}
+{% block description %}We connect new and experienced models with verified modelling agencies in Hyderabad, for free. Castline is a casting network and a bridge for models and wannabe models to meet verified agencies.{% endblock %}
+{% block og_title %}Castline — Modelling Agencies & Casting Calls in Hyderabad{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">HYDERABAD · MODELLING NETWORK</p>
+  <h1>CASTING NETWORK<span class="dot">.</span></h1>
+  <p class="lede">A bridge connecting models and wannabe models with verified modelling agencies. Free to join.</p>
+  {% if user %}
+    <a class="btn go" href="{{ url_for('main.dashboard') }}">Go to your dashboard</a>
+  {% else %}
+    <a class="btn go" href="{{ url_for('auth.login') }}" target="_top">Continue with Google</a>
+  {% endif %}
+  <p class="mut small seo-line">We connect new and experienced models with verified modelling agencies in Hyderabad, for free. 18+ only.</p>
+</section>
+{% endblock %}
