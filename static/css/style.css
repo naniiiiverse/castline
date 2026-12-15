@@ -79,6 +79,8 @@ label { display: block; font-weight: 600; font-size: 14px; }
 .pick { display: flex; flex-direction: column; align-items: flex-start; }
 .status-pill { padding: 2px 8px; border-radius: 999px; background: var(--line); font-size: 13px; text-transform: capitalize; }
 .status-pill.approved { background: var(--ac); color: var(--on); }
+.status-pill.pending { background: #b8860b; color: #fff; }
+.status-pill.rejected, .status-pill.banned, .status-pill.removed { background: #c0392b; color: #fff; }
 
 .foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 28px; padding-top: 14px; font-size: 13px; }
 #content { min-height: 45vh; }
@@ -92,6 +94,8 @@ label { display: block; font-weight: 600; font-size: 14px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; font-size: 13px; }
 .check { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 14px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter { display: flex; align-items: center; gap: 6px; }
+.filter select { width: auto; margin: 0; }
 .thumbs, .thumb-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .thumb { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .thumb img, .thumb-row img { object-fit: cover; border-radius: 4px; }

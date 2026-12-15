@@ -34,6 +34,17 @@ If you already added them, sign-in is ready. For search visibility, verify
 `https://castline-liq9.onrender.com` in Google Search Console and submit
 `https://castline-liq9.onrender.com/sitemap.xml`.
 
+## Stale-session fix (deployed)
+
+Deploy/commit `3fd368e` fixes devices that loop back to the homepage when their login expired.
+Cause: Render wipes the SQLite file on redeploy while browsers keep a session cookie pointing
+to a user row that no longer exists; `/login` saw that `uid`, redirected to `/dashboard`, and
+the dashboard bounced home. Now `set_current_user` drops stale uids, `/login` checks the loaded
+user rather than the raw cookie, and `login_required` clears stale uids.
+
+Verified locally and live: a signed stale session cookie on `/login` now returns 302 to Google
+(not `/dashboard`); a valid session still returns 302 to `/dashboard`.
+
 ## Hosting notes
 
 Render free tier sleeps after ~15 minutes idle (first load ~1 minute) and has an ephemeral
