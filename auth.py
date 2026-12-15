@@ -30,6 +30,10 @@ def load_user():
 
 def set_current_user():
     g.user = load_user()
+    # A deploy can wipe the database while a browser keeps its session cookie.
+    # Drop stale logins so "Continue with Google" actually reaches Google again.
+    if session.get("uid") is not None and g.user is None:
+        session.pop("uid", None)
 
 
 def is_admin_email(email):
@@ -75,6 +79,7 @@ def login_required(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
         if getattr(g, "user", None) is None:
+            session.pop("uid", None)
             return redirect(url_for("main.home"))
         return fn(*args, **kwargs)
 

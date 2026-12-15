@@ -9,7 +9,7 @@ bp = Blueprint("auth", __name__)
 
 @bp.get("/login")
 def login():
-    if session.get("uid"):
+    if getattr(g, "user", None) is not None:
         return redirect(url_for("main.dashboard"))
     if not current_app.config["GOOGLE_CLIENT_ID"]:
         abort(503, "Google login is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.")
