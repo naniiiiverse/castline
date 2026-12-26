@@ -14,7 +14,7 @@ from flask import current_app, g
 def _schema(autoincrement, blob_type, pragma):
     return (pragma + """
 CREATE TABLE IF NOT EXISTS users (
-  id          INTEGER PRIMARY KEY %(pk)s,
+  id          %(pk)s,
   google_sub  TEXT NOT NULL UNIQUE,
   email       TEXT NOT NULL UNIQUE,
   name        TEXT NOT NULL DEFAULT '',
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS agencies (
 );
 
 CREATE TABLE IF NOT EXISTS files (
-  id            INTEGER PRIMARY KEY %(pk)s,
+  id            %(pk)s,
   owner_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   kind          TEXT NOT NULL CHECK(kind IN ('photo', 'proof')),
   filename      TEXT NOT NULL UNIQUE,
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS files (
 );
 
 CREATE TABLE IF NOT EXISTS casting_calls (
-  id          INTEGER PRIMARY KEY %(pk)s,
+  id          %(pk)s,
   agency_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title       TEXT NOT NULL,
   shoot_date  TEXT NOT NULL,
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS casting_calls (
 );
 
 CREATE TABLE IF NOT EXISTS applications (
-  id         INTEGER PRIMARY KEY %(pk)s,
+  id         %(pk)s,
   call_id    INTEGER NOT NULL REFERENCES casting_calls(id) ON DELETE CASCADE,
   model_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   status     TEXT NOT NULL DEFAULT 'applied'
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS applications (
 CREATE INDEX IF NOT EXISTS idx_apps_model ON applications(model_id, created_at);
 
 CREATE TABLE IF NOT EXISTS application_log (
-  id         INTEGER PRIMARY KEY %(pk)s,
+  id         %(pk)s,
   model_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   call_id    INTEGER NOT NULL REFERENCES casting_calls(id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS application_log (
 CREATE INDEX IF NOT EXISTS idx_apply_log ON application_log(model_id, created_at);
 
 CREATE TABLE IF NOT EXISTS threads (
-  id         INTEGER PRIMARY KEY %(pk)s,
+  id         %(pk)s,
   agency_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   model_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL,
@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS threads (
 );
 
 CREATE TABLE IF NOT EXISTS messages (
-  id         INTEGER PRIMARY KEY %(pk)s,
+  id         %(pk)s,
   thread_id  INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
   sender_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   body       TEXT NOT NULL,
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE INDEX IF NOT EXISTS idx_messages_thread ON messages(thread_id, id);
 
 CREATE TABLE IF NOT EXISTS reports (
-  id          INTEGER PRIMARY KEY %(pk)s,
+  id          %(pk)s,
   reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   target_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   target_type TEXT NOT NULL DEFAULT 'user',
@@ -137,8 +137,8 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 """ % {"pk": autoincrement, "blob": blob_type})
 
 
-SCHEMA_SQLITE = _schema("AUTOINCREMENT", "BLOB", "PRAGMA foreign_keys = ON;\n")
-SCHEMA_PG = _schema("BIGSERIAL", "BYTEA", "")
+SCHEMA_SQLITE = _schema("INTEGER PRIMARY KEY AUTOINCREMENT", "BLOB", "PRAGMA foreign_keys = ON;\n")
+SCHEMA_PG = _schema("BIGSERIAL PRIMARY KEY", "BYTEA", "")
 
 
 class _PgAdapter:

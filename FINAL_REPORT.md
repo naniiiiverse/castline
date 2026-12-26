@@ -55,6 +55,19 @@ viewing history is read-only. Reports keep their Ban/Resolve actions.
 
 Verified locally: every status appeared, filters worked, admin page rendered 200.
 
+## Persistent-storage upgrade (code ready, awaiting Neon URL)
+
+Commit `fb2d905` (56 files; removed accidental nested duplicate `castline/castline/`):
+- Added `psycopg2-binary` and `DATABASE_URL` support. With `DATABASE_URL` set, all records and
+  photos/proof documents (`files.data BYTEA`) live in Postgres, so nothing is wiped on deploy.
+- Replaced SQLite-only `strftime('%s','now')` with bound timestamps, `INSERT OR IGNORE` with
+  `ON CONFLICT DO NOTHING`, `lastrowid` with `RETURNING id`, and local disk uploads with DB blobs.
+- All local SQLite smoke suites pass (accounts, admin statuses, uploads, DMs, reports, deletion).
+
+**Pending:** owner creates a free Neon project (no card) and pastes `DATABASE_URL`; then set it
+on Render and deploy. Also rename Google OAuth consent screen app name from "Castling" to
+"Castline" to remove the old name on Google's sign-in page.
+
 ## Hosting notes
 
 Render free tier sleeps after ~15 minutes idle (first load ~1 minute) and has an ephemeral
