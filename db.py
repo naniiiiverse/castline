@@ -149,7 +149,7 @@ class _PgAdapter:
 
     def execute(self, sql, params=()):
         cur = self._conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute(sql.replace("?", "%s"), tuple(params))
+        cur.execute(sql.replace("%", "%%").replace("?", "%s"), tuple(params))
         return cur
 
     def commit(self):
@@ -186,23 +186,22 @@ def init_db(app):
     dsn = app.config.get("DATABASE_URL")
     if dsn:
         conn = _connect_pg(dsn)
-        conn.cursor().execute(SCHEMA_PG)
-        columns = {
-            row[0] for row in conn.cursor().execute(
-                "SELECT column_name FROM information_schema.columns WHERE table_name = 'reports'"
-            ).fetchall()
-        }
+        cur = conn.cursor()
+        cur.execute(SCHEMA_PG)
+        cur.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'reports'"
+        )
+        columns = {row[0] for row in cur.fetchall()}
         if "target_type" not in columns:
-            conn.cursor().execute("ALTER TABLE reports ADD COLUMN target_type TEXT NOT NULL DEFAULT 'user'")
+            cur.execute("ALTER TABLE reports ADD COLUMN target_type TEXT NOT NULL DEFAULT 'user'")
         if "call_id" not in columns:
-            conn.cursor().execute("ALTER TABLE reports ADD COLUMN call_id INTEGER REFERENCES casting_calls(id) ON DELETE CASCADE")
-        file_columns = {
-            row[0] for row in conn.cursor().execute(
-                "SELECT column_name FROM information_schema.columns WHERE table_name = 'files'"
-            ).fetchall()
-        }
+            cur.execute("ALTER TABLE reports ADD COLUMN call_id INTEGER REFERENCES casting_calls(id) ON DELETE CASCADE")
+        cur.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'files'"
+        )
+        file_columns = {row[0] for row in cur.fetchall()}
         if "data" not in file_columns:
-            conn.cursor().execute("ALTER TABLE files ADD COLUMN data BYTEA")
+            cur.execute("ALTER TABLE files ADD COLUMN data BYTEA")
         conn.commit()
         conn.close()
     else:
