@@ -1,7 +1,5 @@
-"""Permission-checked private file delivery. Nothing is served from /static."""
-import os
-
-from flask import Blueprint, abort, current_app, g, send_from_directory
+"""Permission-checked private file delivery straight from the database."""
+from flask import Blueprint, abort, g, Response
 
 from auth import login_required
 from db import one
@@ -35,12 +33,13 @@ def serve(file_id):
     if not allowed:
         abort(403)
 
-    response = send_from_directory(
-        current_app.config["UPLOAD_DIR"],
-        item["filename"],
-        mimetype=item["content_type"],
-        as_attachment=False,
-    )
+    data = item["data"] or b""
+    if isinstance(data, memoryview):
+        data = data.tobytes()
+    elif not isinstance(data, bytes):
+        data = bytes(data)
+
+    response = Response(data, mimetype=item["content_type"])
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "private, max-age=3600"
     return response

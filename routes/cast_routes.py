@@ -76,12 +76,12 @@ def new_call():
             run(
                 "INSERT INTO casting_calls(agency_id, title, shoot_date, shoot_time, area, "
                 "venue, lead, needed, last_date, pay, status, created_at) "
-                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', strftime('%s','now'))",
+                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
                 (
                     g.user["id"], f["title"].strip(), shoot_date.isoformat(),
                     f["shoot_time"], f.get("area", "").strip(), f["venue"].strip(),
                     f.get("lead", "").strip(), needed, last_date.isoformat(),
-                    f["pay"].strip(),
+                    f["pay"].strip(), int(time.time()),
                 ),
             )
             flash("Casting call sent for admin review.")

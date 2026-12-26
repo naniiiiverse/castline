@@ -103,13 +103,13 @@ def _model_setup():
             run(
                 "INSERT INTO models(user_id, dob, area, height_cm, hair, experience, "
                 "languages, categories, social, weight_kg, skin_tone, video_url, intro, submitted_at) "
-                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%s','now')) "
+                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(user_id) DO UPDATE SET dob=excluded.dob, area=excluded.area, "
                 "height_cm=excluded.height_cm, hair=excluded.hair, experience=excluded.experience, "
                 "languages=excluded.languages, categories=excluded.categories, social=excluded.social, "
                 "weight_kg=excluded.weight_kg, skin_tone=excluded.skin_tone, "
                 "video_url=excluded.video_url, intro=excluded.intro, submitted_at=excluded.submitted_at",
-                (g.user["id"],) + values,
+                (g.user["id"],) + values + (int(time.time()),),
             )
             run("UPDATE users SET name = ? WHERE id = ?", (f["name"].strip(), g.user["id"]))
             return redirect(url_for("profile.view"))
@@ -145,7 +145,7 @@ def _agency_setup():
         if error is None:
             run(
                 "INSERT INTO agencies(user_id, reg_number, proof_file_id, website, social, "
-                "contact_person, submitted_at) VALUES(?, ?, ?, ?, ?, ?, strftime('%s','now')) "
+                "contact_person, submitted_at) VALUES(?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(user_id) DO UPDATE SET reg_number=excluded.reg_number, "
                 "proof_file_id=excluded.proof_file_id, website=excluded.website, "
                 "social=excluded.social, contact_person=excluded.contact_person, "
@@ -153,7 +153,7 @@ def _agency_setup():
                 (
                     g.user["id"], f["reg_number"].strip(), proof["id"],
                     f.get("website", "").strip(), f.get("social", "").strip(),
-                    f["contact_person"].strip(),
+                    f["contact_person"].strip(), int(time.time()),
                 ),
             )
             run("UPDATE users SET name = ? WHERE id = ?", (f["name"].strip(), g.user["id"]))
@@ -195,15 +195,13 @@ def _store_upload(file_storage, kind):
     else:
         ext, content_type = inspect_proof(data, current_app.config["MAX_UPLOAD_BYTES"])
     filename = secrets.token_hex(18) + "." + ext
-    path = os.path.join(current_app.config["UPLOAD_DIR"], filename)
-    with open(path, "wb") as handle:
-        handle.write(data)
     cur = run(
-        "INSERT INTO files(owner_id, kind, filename, content_type, size_bytes, status, created_at) "
-        "VALUES(?, ?, ?, ?, ?, 'pending', strftime('%s','now'))",
-        (g.user["id"], kind, filename, content_type, len(data)),
+        "INSERT INTO files(owner_id, kind, filename, content_type, size_bytes, data, status, created_at) "
+        "VALUES(?, ?, ?, ?, ?, ?, 'pending', ?) RETURNING id",
+        (g.user["id"], kind, filename, content_type, len(data), data, int(time.time())),
     )
-    return cur.lastrowid
+    row = cur.fetchone()
+    return row["id"] if isinstance(row, dict) else row[0]
 
 
 @bp.post("/upload/photo")
@@ -229,9 +227,6 @@ def delete_photo(file_id):
     if row is None:
         abort(404)
     run("DELETE FROM files WHERE id = ?", (file_id,))
-    path = os.path.join(current_app.config["UPLOAD_DIR"], row["filename"])
-    if os.path.exists(path):
-        os.remove(path)
     return jsonify(ok=True)
 
 

@@ -1,4 +1,6 @@
 """User reports and admin enforcement (bans)."""
+import time
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from auth import admin_required, login_required
@@ -26,8 +28,8 @@ def create(target_id):
     enforce_rate("report:%s" % g.user["id"], 10, 3600)
     run(
         "INSERT INTO reports(reporter_id, target_id, target_type, reason, details, created_at) "
-        "VALUES(?, ?, 'user', ?, ?, strftime('%s','now'))",
-        (g.user["id"], target_id, reason, details),
+        "VALUES(?, ?, 'user', ?, ?, ?)",
+        (g.user["id"], target_id, reason, details, int(time.time())),
     )
     flash("Report sent to the admin team.")
     return redirect(url_for("main.dashboard"))
@@ -59,8 +61,8 @@ def create_call_report(call_id):
     enforce_rate("report:%s" % g.user["id"], 10, 3600)
     run(
         "INSERT INTO reports(reporter_id, target_id, target_type, call_id, reason, details, created_at) "
-        "VALUES(?, ?, 'call', ?, ?, ?, strftime('%s','now'))",
-        (g.user["id"], call["agency_id"], call_id, reason, details),
+        "VALUES(?, ?, 'call', ?, ?, ?, ?)",
+        (g.user["id"], call["agency_id"], call_id, reason, details, int(time.time())),
     )
     flash("Casting call reported to the admin team.")
     return redirect(url_for("cast.board"))

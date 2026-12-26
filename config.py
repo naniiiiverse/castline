@@ -28,6 +28,8 @@ class Config:
         if email.strip()
     }
 
+    DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
     DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.getcwd(), "data"))
     DATABASE = os.path.join(DATA_DIR, "castline.sqlite3")
     UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")

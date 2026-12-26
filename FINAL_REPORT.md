@@ -45,6 +45,16 @@ user rather than the raw cookie, and `login_required` clears stale uids.
 Verified locally and live: a signed stale session cookie on `/login` now returns 302 to Google
 (not `/dashboard`); a valid session still returns 302 to `/dashboard`.
 
+## Admin page upgrade (deployed)
+
+Commit `1a50196` expands the admin screen. It now shows **all** models and agencies with
+approved/rejected/banned status pills (not just pending), all photos and casting calls with
+their statuses, all reports with Open/Resolved badges, summary counts, and a status filter
+(all / pending / approved / rejected / banned). Action buttons only appear where relevant;
+viewing history is read-only. Reports keep their Ban/Resolve actions.
+
+Verified locally: every status appeared, filters worked, admin page rendered 200.
+
 ## Hosting notes
 
 Render free tier sleeps after ~15 minutes idle (first load ~1 minute) and has an ephemeral

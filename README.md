@@ -16,7 +16,8 @@ everything runs in the cloud; your laptop and phone only need a browser.
 | PWA + vanilla JS | Free | Install on Android/iOS straight from the browser. |
 | "Buy me a chai" UPI link | Free | Optional; leave `CHAI_UPI_LINK` blank to hide it. |
 | **GitHub** | Free | Public/private repos both free. Code home + auto-deploy. |
-| **Render free web service** | Free | Easiest deploy. **Important:** local files (SQLite + uploads) are wiped on redeploy/restart/after 15 min idle. Fine for a demo; see below for permanent storage. |
+| **Render free web service** | Free | Easiest deploy. Its filesystem is ephemeral, so persistent data comes from a free Postgres `DATABASE_URL` (Neon) — see below. |
+| **Neon Free Postgres** | Free, no card | 1 GB storage, auto-resumes; holds all records plus photo/proof blobs. |
 | **Railway** | Free trial credit, then paid | Not permanently free. Config (`Procfile`) is included if you ever want it. |
 | Google Play APK listing | One-time **$25** | Avoid — ship the PWA instead, install is free. |
 
@@ -79,6 +80,17 @@ flask --app app run
 ```
 
 Database and uploads go to `./data` (git-ignored). Nothing here is required to use the hosted app.
+
+## Persistent data (zero cost, no card)
+
+Render Free has an ephemeral filesystem, so SQLite and uploads are wiped on every deploy or
+restart. Set `DATABASE_URL` to a free Postgres connection string (recommended: **Neon Free** —
+$0, no card, 1 GB storage, auto-resumes with no manual pause; Supabase/Render Postgres also work).
+When `DATABASE_URL` is set, the app uses Postgres for all records and stores resized photos and
+proof documents as `BYTEA` in `files.data`, so accounts, profiles, messages and photos survive
+every deploy. Local development without `DATABASE_URL` uses SQLite under `DATA_DIR`.
+
+Dependencies: `psycopg2-binary` is added (free, open source).
 
 ## SEO
 

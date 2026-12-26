@@ -1,4 +1,6 @@
 """Agency-initiated direct messages with polling, plus admin read access."""
+import time
+
 from flask import (
     Blueprint, abort, g, jsonify, redirect, render_template, request, url_for
 )
@@ -34,9 +36,9 @@ def start(app_id):
         abort(404)
     enforce_rate("dmstart:%s" % g.user["id"], 40, 3600)
     run(
-        "INSERT OR IGNORE INTO threads(agency_id, model_id, created_at) "
-        "VALUES(?, ?, strftime('%s','now'))",
-        (g.user["id"], application["model_id"]),
+        "INSERT INTO threads(agency_id, model_id, created_at) "
+        "VALUES(?, ?, ?) ON CONFLICT DO NOTHING",
+        (g.user["id"], application["model_id"], int(time.time())),
     )
     thread = one(
         "SELECT * FROM threads WHERE agency_id = ? AND model_id = ?",
@@ -137,7 +139,7 @@ def send(thread_id):
     enforce_rate("msgsend:%s" % user["id"], 40, 600)
     run(
         "INSERT INTO messages(thread_id, sender_id, body, created_at) "
-        "VALUES(?, ?, ?, strftime('%s','now'))",
-        (thread_id, user["id"], body),
+        "VALUES(?, ?, ?, ?)",
+        (thread_id, user["id"], body, int(time.time())),
     )
     return redirect(url_for("chat.threads", thread_id=thread_id))

@@ -57,11 +57,13 @@ def upsert_google_user(profile):
         status = "approved" if role == "admin" else "pending"
         cur = db.execute(
             "INSERT INTO users(google_sub, email, name, role, status, created_at) "
-            "VALUES(?, ?, ?, ?, ?, ?)",
+            "VALUES(?, ?, ?, ?, ?, ?) RETURNING id",
             (sub, email, name, role, status, now),
         )
+        inserted = cur.fetchone()
+        new_id = inserted["id"] if isinstance(inserted, dict) else inserted[0]
         db.commit()
-        return db.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
+        return db.execute("SELECT * FROM users WHERE id = ?", (new_id,)).fetchone()
 
     # Never change an existing role: one role per account. An admin email that
     # signs in before choosing a role is promoted, nothing else is overwritten.

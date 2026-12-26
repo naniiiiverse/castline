@@ -1,12 +1,10 @@
-"""Account deletion. SQLite foreign keys remove related rows; we remove files."""
-import os
-
+"""Account deletion. Foreign keys cascade-remove profiles, files and messages."""
 from flask import (
-    Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
+    Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 )
 
 from auth import login_required
-from db import all_rows, run
+from db import run
 
 bp = Blueprint("account", __name__)
 
@@ -19,12 +17,7 @@ def delete():
     if request.method == "POST":
         if request.form.get("confirm") != "DELETE":
             abort(400, "Type DELETE to confirm.")
-        files = all_rows("SELECT filename FROM files WHERE owner_id = ?", (g.user["id"],))
         run("DELETE FROM users WHERE id = ?", (g.user["id"],))
-        for item in files:
-            path = os.path.join(current_app.config["UPLOAD_DIR"], item["filename"])
-            if os.path.exists(path):
-                os.remove(path)
         session.clear()
         flash("Your account and uploaded files have been deleted.")
         return redirect(url_for("main.home"))
