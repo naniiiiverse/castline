@@ -69,7 +69,11 @@ def upsert_google_user(profile):
     # signs in before choosing a role is promoted, nothing else is overwritten.
     if row["role"] is None and is_admin_email(email):
         db.execute("UPDATE users SET role = 'admin', status = 'approved' WHERE id = ?", (row["id"],))
-    db.execute("UPDATE users SET email = ?, name = ? WHERE id = ?", (email, name, row["id"]))
+    # A display name chosen in the profile must survive future Google logins.
+    if row["name"]:
+        db.execute("UPDATE users SET email = ? WHERE id = ?", (email, row["id"]))
+    else:
+        db.execute("UPDATE users SET email = ?, name = ? WHERE id = ?", (email, name, row["id"]))
     db.commit()
     return db.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
 

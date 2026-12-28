@@ -64,9 +64,14 @@ Commit `fb2d905` (56 files; removed accidental nested duplicate `castline/castli
   `ON CONFLICT DO NOTHING`, `lastrowid` with `RETURNING id`, and local disk uploads with DB blobs.
 - All local SQLite smoke suites pass (accounts, admin statuses, uploads, DMs, reports, deletion).
 
-**Pending:** owner creates a free Neon project (no card) and pastes `DATABASE_URL`; then set it
-on Render and deploy. Also rename Google OAuth consent screen app name from "Castling" to
-"Castline" to remove the old name on Google's sign-in page.
+**Done:** owner created a free Neon project; `DATABASE_URL` was set on Render (11 env vars)
+and deployed. Full Postgres smoke test against Neon passed (schema, blobs, applications,
+shortlist, DMs, admin). Three Postgres fixes were needed and applied: `BIGSERIAL PRIMARY KEY`
+order, psycopg2 `cursor.execute()` returning None, and escaping literal `%` before translating
+`?` → `%s`. Commit `c61845e` is live.
+
+**Pending (owner):** rename Google OAuth consent screen app name from "Castling" to "Castline"
+so Google's sign-in page no longer shows the old name.
 
 ## Hosting notes
 
